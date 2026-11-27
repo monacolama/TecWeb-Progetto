@@ -1,0 +1,42 @@
+/* ==========================================================================
+   print.css - print stylesheet
+   ========================================================================== */
+
+body {
+    margin: 0;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    line-height: 1.4;
+    color: #000;
+    background: #fff;
+}
+
+/* Parts that are useless on paper */
+.skip-link,
+#main-menu,
+#breadcrumb,
+form {
+    display: none;
+}
+
+main {
+    width: 100%;
+}
+
+/* Show the address of external links */
+a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 90%;
+}
+
+h1,
+h2,
+h3 {
+    break-after: avoid;
+}
+
+img,
+table,
+figure {
+    break-inside: avoid;
+}

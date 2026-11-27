@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{{TITLE}}</title>
+    <meta name="description" content="{{DESCRIPTION}}" />
+    <meta name="keywords" content="{{KEYWORDS}}" />
+    <meta name="author" content="[Nomi dei componenti del gruppo]" />
+    <meta name="robots" content="{{ROBOTS}}" />
+    <link rel="stylesheet" href="css/style.css" media="screen" />
+    <link rel="stylesheet" href="css/print.css" media="print" />
+    <script src="js/script.js" defer="defer"></script>
+</head>
+<body>
+    <a class="skip-link" href="#content">Vai al contenuto</a>
+
+    <header id="site-header">
+        <p id="site-name">[Nome del sito]</p>
+        <nav id="main-menu" aria-label="Menu principale">
+            <ul>
+{{MENU}}
+            </ul>
+        </nav>
+    </header>
+
+    <nav id="breadcrumb" aria-label="Percorso">
+        <p>Ti trovi in: {{BREADCRUMB}}</p>
+    </nav>
+
+    <main id="content" tabindex="-1">
+{{CONTENT}}
+    </main>
+
+    <footer id="site-footer">
+        <p>[Nome del sito] - Progetto di Tecnologie Web, Università degli Studi di Padova.</p>
+    </footer>
+</body>
+</html>

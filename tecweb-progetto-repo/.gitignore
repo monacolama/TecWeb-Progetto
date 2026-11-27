@@ -1,0 +1,11 @@
+# Real database credentials (copy php/config.example.php to php/config.php)
+php/config.php
+
+# Operating system and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Archives (the Moodle zip is built at the end, it does not go in git)
+*.zip

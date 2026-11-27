@@ -1,0 +1,192 @@
+/* ==========================================================================
+   style.css - screen stylesheet (mobile first)
+   Sections: variables, base, typography, layout, header and menu,
+   breadcrumb, content, footer, forms, utilities, media queries, preferences
+   ========================================================================== */
+
+/* ---------- Variables ----------
+   Example colours: choose the final palette as a group and CHECK every
+   contrast ratio (>= 4.5:1 text, >= 3:1 large text and UI components). */
+:root {
+    --text-color: #1f2328;
+    --bg-color: #fdfdfb;
+    --header-bg: #e8eef4;
+    --link-color: #0b5394;
+    --link-visited-color: #6a3d9a;
+    --focus-color: #b35c00;
+    --error-color: #a4161a;
+    --font-body: Verdana, "Segoe UI", Tahoma, sans-serif;
+    --space: 1rem;
+    --content-max-width: 60rem;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    font-size: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: var(--font-body);
+    line-height: 1.5;
+    color: var(--text-color);
+    background-color: var(--bg-color);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* ---------- Typography ---------- */
+h1,
+h2,
+h3 {
+    line-height: 1.2;
+}
+
+h1 {
+    font-size: 1.8rem;
+}
+
+h2 {
+    font-size: 1.4rem;
+}
+
+p {
+    margin: 0 0 var(--space);
+}
+
+/* Links: underlined, so they are recognisable without colour */
+a:link {
+    color: var(--link-color);
+}
+
+a:visited {
+    color: var(--link-visited-color);
+}
+
+a:focus,
+a:hover {
+    text-decoration-thickness: 0.15em;
+}
+
+/* Visible focus for every focusable element */
+:focus-visible {
+    outline: 0.2rem solid var(--focus-color);
+    outline-offset: 0.15rem;
+}
+
+/* ---------- Layout ---------- */
+#site-header,
+#breadcrumb,
+main,
+#site-footer {
+    padding: var(--space);
+}
+
+main {
+    max-width: var(--content-max-width);
+    margin: 0 auto;
+}
+
+/* ---------- Header and menu ---------- */
+#site-header {
+    background-color: var(--header-bg);
+}
+
+#site-name {
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+#main-menu ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+#main-menu a,
+#current-link {
+    display: inline-block;
+    min-height: 2.75rem; /* touch target well above 24px */
+    padding: 0.5rem 0.25rem;
+}
+
+#current-link {
+    font-weight: bold;
+    border-bottom: 0.2rem solid currentColor; /* not only colour */
+}
+
+/* ---------- Breadcrumb ---------- */
+#breadcrumb p {
+    margin: 0;
+}
+
+/* ---------- Content ---------- */
+
+/* ---------- Footer ---------- */
+#site-footer {
+    border-top: 1px solid var(--text-color);
+}
+
+/* ---------- Forms ---------- */
+.error-message {
+    color: var(--error-color);
+    font-weight: bold;
+}
+
+/* ---------- Utilities ---------- */
+
+/* Hidden on screen, still read by screen readers (do not use display:none for this) */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(1px, 1px, 1px, 1px);
+    white-space: nowrap;
+}
+
+/* "Skip to content" link: off screen until it receives focus */
+.skip-link {
+    position: absolute;
+    left: -999em;
+}
+
+.skip-link:focus {
+    left: var(--space);
+    top: var(--space);
+    padding: 0.5rem;
+    background-color: var(--bg-color);
+}
+
+/* ---------- Media queries (mobile first: min-width) ---------- */
+@media screen and (min-width: 48em) {
+    #site-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+/* ---------- User preferences ---------- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation: none !important;
+        transition: none !important;
+        scroll-behavior: auto !important;
+    }
+}
