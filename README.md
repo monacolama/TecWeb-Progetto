@@ -15,11 +15,13 @@ Regolamento d'esame: [`docs/requisiti-esame.md`](docs/requisiti-esame.md).
 2. [Ambiente di sviluppo (VS Code)](#ambiente-di-sviluppo-vs-code)
 3. [Lavorare in locale](#lavorare-in-locale)
 4. [Script di supporto](#script-di-supporto)
-5. [Aggiungere una nuova pagina](#aggiungere-una-nuova-pagina)
-6. [Flusso di lavoro con git](#flusso-di-lavoro-con-git)
-7. [Prima di ogni commit e pull request](#prima-di-ogni-commit-e-pull-request)
-8. [Pubblicazione su tecweb](#pubblicazione-su-tecweb)
-9. [Consegna](#consegna)
+5. [Controlli automatici su GitHub](#controlli-automatici-su-github)
+6. [Aggiungere una nuova pagina](#aggiungere-una-nuova-pagina)
+7. [Flusso di lavoro con git](#flusso-di-lavoro-con-git)
+8. [Prima di ogni commit e pull request](#prima-di-ogni-commit-e-pull-request)
+9. [Configurazione della repository (una sola volta)](#configurazione-della-repository-una-sola-volta)
+10. [Pubblicazione su tecweb](#pubblicazione-su-tecweb)
+11. [Consegna](#consegna)
 
 ---
 
@@ -35,6 +37,7 @@ Regolamento d'esame: [`docs/requisiti-esame.md`](docs/requisiti-esame.md).
 ├── images/              # immagini ottimizzate
 ├── db/                  # schema.sql (tabelle + utenti admin/user), dump.sql a fine progetto
 ├── scripts/             # check.sh (controlli) e deploy.sh (pubblicazione)
+├── .github/             # controlli automatici su GitHub: workflows/checks.yml, pa11yci.json
 └── docs/                # regole, convenzioni, regolamento, relazione, checklist (non vanno sul server)
 ```
 
@@ -141,11 +144,53 @@ Requisiti: `php`, `curl` e `xmllint` (su macOS `curl` e `xmllint` sono già inst
 scripts/deploy.sh
 ```
 
-- Copia sul server, in `~/public_html/`, **solo i file tracciati da git**, escludendo `docs/`, `scripts/`, `db/`, `README.md` e i file di configurazione dell'editor. File locali non in git non arrivano mai sul server.
+- Copia sul server, in `~/public_html/`, **solo i file tracciati da git**, escludendo `docs/`, `scripts/`, `db/`, `.github/`, `README.md` e i file di configurazione dell'editor. File locali non in git non arrivano mai sul server.
 - **Non** copia `php/config.php`: sul server va creato una volta a mano (vedi [Pubblicazione](#pubblicazione-su-tecweb)).
 - Alla fine imposta i permessi: cartelle `755`, file `644`.
 - Va eseguito solo dal componente sul cui account è ospitato il sito e richiede l'alias `tecweb` in `~/.ssh/config`.
 - Pubblica i file così come sono **nella tua cartella**: prima fai `git switch main && git pull`.
+
+---
+
+## Controlli automatici su GitHub
+
+A ogni **push** (su qualsiasi branch) e a ogni **pull request** verso `main`, GitHub Actions esegue la pipeline **"Controlli automatici"** definita in [`.github/workflows/checks.yml`](.github/workflows/checks.yml). Dura 2–4 minuti e non richiede nulla sul proprio computer.
+
+### Cosa controlla
+
+La pipeline prepara un server con PHP 8.2 e un database MariaDB di prova (in cui importa `db/schema.sql`), avvia il sito e poi esegue, in ordine:
+
+| # | Controllo | Strumento | Cosa trova |
+|---|---|---|---|
+| 1 | Sintassi PHP, link relativi, codice inline, XML ben formato | `scripts/check.sh` | gli stessi errori dello script locale (vedi sopra) |
+| 2 | Validità **HTML5** di ogni pagina `.php` della radice | Nu Html Checker (`vnu.jar`), lo stesso motore di [validator.w3.org/nu](https://validator.w3.org/nu/) | tag o attributi non validi, elementi annidati male, `id` duplicati, attributi obbligatori mancanti |
+| 3 | Validità **CSS** di `css/*.css` | Nu Html Checker in modalità CSS | proprietà o valori inesistenti, errori di sintassi |
+| 4 | **Accessibilità** WCAG 2.x livello AA | [pa11y-ci](https://github.com/pa11y/pa11y-ci) con due motori, axe e HTML_CodeSniffer | contrasti insufficienti, immagini senza `alt`, campi senza `label`, titoli fuori gerarchia, ARIA usato male, lingua mancante |
+| 5 | **Link interni rotti** | [linkinator](https://github.com/JustinBeckwith/linkinator), partendo da `index.php` e seguendo tutti i link | pagine, immagini, CSS o JS che rispondono 404 o 500 |
+
+Note:
+- Il passo 2 ignora solo l'avviso informativo sulla barra finale degli elementi vuoti (`<br />`): la usiamo apposta per rispettare la sintassi XML richiesta dal regolamento.
+- I link esterni non vengono controllati (dipenderebbero da siti di terzi).
+- Le pagine vengono controllate **come le vede un visitatore non autenticato**: le aree riservate e i form inviati vanno ancora provati a mano.
+- I controlli automatici trovano circa metà dei problemi di accessibilità: i test manuali (tastiera, screen reader, zoom) restano obbligatori, vedi [`docs/convenzioni/accessibilita.md`](docs/convenzioni/accessibilita.md).
+
+### Come leggere i risultati
+
+- Accanto a ogni commit (pagina principale della repo, elenco dei commit) e in fondo a ogni pull request compare un'icona: 🟡 in corso, ✅ tutto superato, ❌ almeno un controllo fallito.
+- Cliccando sull'icona → "Details" (oppure dalla scheda **Actions** della repo) si apre l'esecuzione: ogni passo numerato si espande e mostra il file, la riga e il messaggio dell'errore.
+- Se fallisce, correggi in locale, fai un nuovo commit e un nuovo push sullo stesso branch: la pipeline riparte da sola e la pull request si aggiorna.
+- Per rilanciarla senza modifiche: scheda **Actions** → "Controlli automatici" → "Run workflow".
+
+### Riprodurre i controlli in locale (facoltativo)
+
+Il passo 1 si riproduce con `scripts/check.sh`. Per gli altri servono Node.js e Java; con il server avviato (`php -S localhost:8000`), in un secondo terminale:
+
+```bash
+npx pa11y-ci --config .github/pa11yci.json http://localhost:8000/index.php
+npx linkinator http://localhost:8000/index.php --recurse --skip "^(?!http://localhost)"
+```
+
+In alternativa, per HTML e CSS basta incollare il sorgente della pagina in [validator.w3.org/nu](https://validator.w3.org/nu/) e il CSS in [jigsaw.w3.org/css-validator](https://jigsaw.w3.org/css-validator/). La cartella `node_modules/` eventualmente creata è esclusa da git.
 
 ---
 
@@ -163,10 +208,10 @@ Header, menu, breadcrumb e footer sono in `templates/layout.html` e valgono per 
 ## Flusso di lavoro con git
 
 Regole:
-- `main` contiene sempre una versione funzionante: **non** si lavora direttamente su `main`.
+- `main` contiene sempre una versione funzionante: **non** si lavora direttamente su `main` (GitHub lo impedisce, vedi [Configurazione della repository](#configurazione-della-repository-una-sola-volta)).
 - Un branch per ogni funzionalità: `feature/nome-funzionalita` (es. `feature/form-eventi`), `fix/descrizione` per le correzioni.
 - Commit piccoli, messaggi chiari in italiano all'indicativo (es. `Aggiunge form di inserimento eventi`).
-- Ogni modifica entra in `main` con una **pull request** rivista da almeno un altro componente.
+- Ogni modifica entra in `main` con una **pull request** che ha **tutti i controlli automatici verdi** ed è approvata da almeno un altro componente.
 
 ### Da terminale
 
@@ -179,7 +224,7 @@ git commit -m "Aggiunge ..."
 git push -u origin feature/nome-funzionalita
 ```
 
-Poi su GitHub: "Compare & pull request" → assegna un revisore → merge dopo l'approvazione → elimina il branch.
+Poi su GitHub: "Compare & pull request" → assegna un revisore → attendi i controlli ✅ e l'approvazione → "Squash and merge" (o "Merge") → elimina il branch.
 
 ### Da VS Code
 
@@ -196,7 +241,8 @@ Se `git pull` o il merge segnalano un conflitto, VS Code evidenzia le parti in c
 
 ## Prima di ogni commit e pull request
 
-- [ ] `scripts/check.sh` senza errori
+- [ ] `scripts/check.sh` senza errori (prima del commit)
+- [ ] Pipeline "Controlli automatici" ✅ sulla pull request (dopo il push)
 - [ ] Pagina controllata nel browser, anche a larghezza 320px e con zoom al 200%
 - [ ] Pagine modificate valide al [W3C Nu Validator](https://validator.w3.org/nu/) (incolla l'HTML generato: tasto destro → "Visualizza sorgente pagina")
 - [ ] Navigazione da tastiera funzionante (Tab, Shift+Tab, Invio)
@@ -204,6 +250,33 @@ Se `git pull` o il merge segnalano un conflitto, VS Code evidenzia le parti in c
 - [ ] Testi in lingua straniera marcati con `lang`, abbreviazioni con `abbr`
 
 Checklist completa per ogni modifica: sezione 4 di [`docs/regole-progetto.md`](docs/regole-progetto.md).
+
+---
+
+## Configurazione della repository (una sola volta)
+
+Da fare dalla proprietaria della repo su GitHub.
+
+### 1. Collaboratori
+Settings → Collaborators → "Add people": invitare gli altri tre componenti (devono accettare l'invito via email).
+
+### 2. Email nei commit
+La repo è **pubblica**: nome ed email usati nei commit sono visibili a chiunque. Per non esporre l'email personale, ognuno può:
+1. su GitHub: Settings (del proprio profilo) → Emails → attivare "Keep my email addresses private" e copiare l'indirizzo `...@users.noreply.github.com`;
+2. sul proprio computer: `git config --global user.email "ID+utente@users.noreply.github.com"`.
+
+### 3. Protezione del branch `main`
+Settings → Rules → Rulesets → "New ruleset" → "New branch ruleset":
+- **Ruleset name:** `main`; **Enforcement status:** Active
+- **Target branches:** "Add target" → "Include default branch"
+- Spuntare:
+  - **Restrict deletions**
+  - **Block force pushes**
+  - **Require a pull request before merging** → "Required approvals": `1`
+  - **Require status checks to pass** → "Add checks" → cercare e aggiungere **`Controlli automatici`**
+- "Create".
+
+Il controllo `Controlli automatici` compare nell'elenco solo dopo che la pipeline è stata eseguita almeno una volta. Da quel momento nessuno (proprietaria compresa) può fare push diretti su `main` o unire una pull request con controlli falliti o senza approvazione.
 
 ---
 

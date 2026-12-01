@@ -3,7 +3,7 @@
 # Requires the "tecweb" alias in ~/.ssh/config (see README) and must be run by the
 # group member whose account hosts the project.
 #
-# Only files tracked by git are copied (minus docs, scripts and db), so local files
+# Only files tracked by git are copied (minus docs, scripts, db and .github), so local files
 # that are not in the repository never reach the server.
 # php/config.php is NOT tracked: create it once directly on the server.
 
@@ -11,7 +11,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 git ls-files \
-    | grep -v -E '^(docs/|scripts/|db/)' \
+    | grep -v -E '^(docs/|scripts/|db/|\.github/)' \
     | grep -v -E '^(README\.md|\.gitignore|\.editorconfig|php/config\.example\.php)$' \
     > /tmp/tecweb-deploy-files.txt
 

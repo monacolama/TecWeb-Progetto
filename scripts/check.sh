@@ -15,15 +15,15 @@ while IFS= read -r file; do
     if ! php -l "$file" > /dev/null; then
         status=1
     fi
-done < <(find . -name "*.php" -not -path "./.git/*")
+done < <(find . -name "*.php" -not -path "./.git/*" -not -path "./node_modules/*")
 
 echo "== 2. Relative links and separation of content/presentation/behaviour"
-sources=(--include=*.php --include=*.html --include=*.css --include=*.js)
+sources=(--include=*.php --include=*.html --include=*.css --include=*.js --exclude-dir=node_modules --exclude-dir=.git)
 if grep -rnE '(href|src|action)="/|url\(["'\'']?/|Location: */|https?://(localhost|127\.0\.0\.1)' "${sources[@]}" . ; then
     echo "ERROR: use only relative links (see docs/regole-progetto.md, rule 11)"
     status=1
 fi
-if grep -rnE 'style="|<style|[[:space:]]on[a-z]+="|<script>' --include=*.php --include=*.html . ; then
+if grep -rnE 'style="|<style|[[:space:]]on[a-z]+="|<script>' --include=*.php --include=*.html --exclude-dir=node_modules --exclude-dir=.git . ; then
     echo "ERROR: no inline styles, <style>, <script> blocks or on* attributes (see docs/regole-progetto.md, rule 3)"
     status=1
 fi

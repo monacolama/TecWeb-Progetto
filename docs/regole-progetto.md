@@ -69,6 +69,7 @@ Non aggiungere dipendenze esterne (CDN, librerie, font remoti, analytics) senza 
 │   ├── schema.sql           # creazione tabelle + utenti admin/user
 │   └── dump.sql             # dump da consegnare (generato a fine progetto)
 ├── scripts/                 # check.sh (controlli), deploy.sh (pubblicazione su tecweb)
+├── .github/                 # controlli automatici su GitHub (workflows/checks.yml, pa11yci.json)
 ├── docs/                    # regole, convenzioni, regolamento, relazione, checklist (non vanno sul server)
 └── README.md
 ```
@@ -77,6 +78,7 @@ Non aggiungere dipendenze esterne (CDN, librerie, font remoti, analytics) senza 
 
 - Server locale: `php -S localhost:8000` dalla radice, poi http://localhost:8000/
 - Controlli automatici (sintassi PHP, XML ben formato, link non relativi): `scripts/check.sh`
+- Su GitHub, a ogni push e pull request, la pipeline "Controlli automatici" esegue `check.sh` più validazione HTML/CSS, accessibilità (pa11y) e link rotti: una pull request si unisce a `main` solo con tutti i controlli verdi
 - Pubblicazione su tecweb: `scripts/deploy.sh` (richiede l'alias `tecweb` in `~/.ssh/config`, vedi README)
 - Nuova pagina: crea `templates/<nome>.html` (solo contenuto di `main`) + `<nome>.php` che chiama `buildPage()`, poi aggiungi la voce in `MENU_ITEMS` in `php/page.php`
 

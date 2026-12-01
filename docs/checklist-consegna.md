@@ -32,6 +32,7 @@ Da ripassare **tutta** prima della scadenza. Un solo punto mancante delle specif
 
 ## Controlli finali consigliati
 
+- [ ] Pipeline "Controlli automatici" verde sull'ultimo commit di `main`
 - [ ] Nessun link rotto (controllo manuale o con strumento automatico)
 - [ ] `<title>` e `meta description` unici in ogni pagina
 - [ ] Pagine 404/500 personalizzate

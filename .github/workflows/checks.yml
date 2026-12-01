@@ -1,0 +1,110 @@
+# Automatic checks run by GitHub Actions on every push and on every pull request to main.
+# Results: "Actions" tab of the repository, or the icon next to each commit / pull request.
+
+name: Controlli automatici
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+# A new push on the same branch cancels the previous run that is still in progress
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Controlli automatici
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    # Test database, so that pages reading data from the DB can be checked too
+    services:
+      mariadb:
+        image: mariadb:11
+        env:
+          MARIADB_ROOT_PASSWORD: root
+          MARIADB_DATABASE: tecweb
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=20
+
+    env:
+      SITE_URL: http://127.0.0.1:8000
+
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v4
+
+      - name: Installa PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mysqli
+          coverage: none
+
+      - name: Prepara il database di prova
+        run: |
+          mysql -h 127.0.0.1 -P 3306 -u root -proot tecweb < db/schema.sql
+          cat > php/config.php <<'EOF'
+          <?php
+          $dbHost = "127.0.0.1";
+          $dbUser = "root";
+          $dbPassword = "root";
+          $dbName = "tecweb";
+          EOF
+
+      - name: "1. Sintassi PHP, link relativi, codice inline, XML ben formato (scripts/check.sh)"
+        run: bash scripts/check.sh
+
+      - name: Installa gli strumenti di validazione
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - run: npm install --no-save --no-package-lock --no-audit --no-fund vnu-jar pa11y-ci linkinator
+
+      - name: Avvia il sito e scarica le pagine
+        run: |
+          php -S 127.0.0.1:8000 > /tmp/php-server.log 2>&1 &
+          sleep 2
+          mkdir -p /tmp/pages
+          : > /tmp/urls.txt
+          for page in *.php; do
+            echo "$SITE_URL/$page" >> /tmp/urls.txt
+            curl -s -o "/tmp/pages/${page%.php}.html" "$SITE_URL/$page"
+          done
+          echo "Pagine controllate:"
+          cat /tmp/urls.txt
+
+      - name: "2. Validazione HTML5 (Nu Html Checker, come validator.w3.org)"
+        run: |
+          java -jar "$(node -p "require('vnu-jar')")" \
+            --filterpattern '.*Trailing slash on void elements.*' \
+            /tmp/pages/*.html
+
+      - name: "3. Validazione CSS (Nu Html Checker)"
+        run: java -jar "$(node -p "require('vnu-jar')")" --css css/*.css
+
+      - name: "4. Accessibilità WCAG 2 AA (pa11y-ci con axe e HTML_CodeSniffer)"
+        run: npx pa11y-ci --config .github/pa11yci.json $(cat /tmp/urls.txt)
+
+      - name: "5. Link interni rotti (linkinator)"
+        run: >-
+          npx linkinator "$SITE_URL/index.php"
+          --recurse
+          --skip "^(?!http://127\.0\.0\.1)"
+          --verbosity error
+
+      - name: Log del server PHP (solo in caso di errore)
+        if: failure()
+        run: cat /tmp/php-server.log || true

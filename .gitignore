@@ -9,3 +9,6 @@ Thumbs.db
 
 # Archives (the Moodle zip is built at the end, it does not go in git)
 *.zip
+
+# Tools installed temporarily by the checks (npx, local tests)
+node_modules/
