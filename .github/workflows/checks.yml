@@ -52,6 +52,11 @@ jobs:
           extensions: mysqli
           coverage: none
 
+      - name: Installa xmllint
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libxml2-utils
+
       - name: Prepara il database di prova
         run: |
           mysql -h 127.0.0.1 -P 3306 -u root -proot tecweb < db/schema.sql

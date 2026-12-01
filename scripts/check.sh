@@ -10,6 +10,13 @@ set -u
 cd "$(dirname "$0")/.."
 status=0
 
+for tool in php curl xmllint; do
+    if ! command -v "$tool" > /dev/null; then
+        echo "ERROR: $tool is not installed (needed by this script, see README)"
+        exit 1
+    fi
+done
+
 echo "== 1. PHP syntax"
 while IFS= read -r file; do
     if ! php -l "$file" > /dev/null; then
