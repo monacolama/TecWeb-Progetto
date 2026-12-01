@@ -76,7 +76,10 @@ jobs:
         with:
           node-version: "20"
 
-      - run: npm install --no-save --no-package-lock --no-audit --no-fund vnu-jar pa11y-ci linkinator
+      - run: |
+          npm install --no-save --no-package-lock --no-audit --no-fund vnu-jar pa11y-ci linkinator
+          # vnu-jar exports the path as a String object: convert it to plain text
+          echo "VNU_JAR=$(node -p "String(require('vnu-jar'))")" >> "$GITHUB_ENV"
 
       - name: Avvia il sito e scarica le pagine
         run: |
@@ -93,12 +96,12 @@ jobs:
 
       - name: "2. Validazione HTML5 (Nu Html Checker, come validator.w3.org)"
         run: |
-          java -jar "$(node -p "require('vnu-jar')")" \
+          java -jar "$VNU_JAR" \
             --filterpattern '.*Trailing slash on void elements.*' \
             /tmp/pages/*.html
 
       - name: "3. Validazione CSS (Nu Html Checker)"
-        run: java -jar "$(node -p "require('vnu-jar')")" --css css/*.css
+        run: java -jar "$VNU_JAR" --css css/*.css
 
       - name: "4. Accessibilità WCAG 2 AA (pa11y-ci con axe e HTML_CodeSniffer)"
         run: npx pa11y-ci --config .github/pa11yci.json $(cat /tmp/urls.txt)
