@@ -61,14 +61,15 @@ Definire colori, font e spaziature in `:root` e riusarli ovunque:
 - Scrivere prima lo stile per schermi piccoli, poi aggiungere `@media screen and (min-width: ...)`.
 - Breakpoint indicativi dalle slide: **320, 480, 600, 768, 1024, 1200 px** — usarne pochi, dove il layout "si rompe", e preferibilmente in `em`.
 - Considerare **portrait e landscape** (`orientation`), schermi molto grandi e la **stampa**.
-- Su mobile: navigazione essenziale, contenuto prima della navigazione, bersagli touch ≥ 24×24 px (meglio 44×44), font leggermente più grande.
+- Su mobile: navigazione essenziale, contenuto prima della navigazione, bersagli touch ≥ 24×24 px (meglio 44×44), font leggermente più grande (le slide di web design consigliano di **ingrandire** il testo sugli schermi molto piccoli).
 - Il contenuto deve essere usabile a **320px di larghezza senza scroll orizzontale** e con **zoom al 200%** (WCAG 1.4.10, 1.4.4).
 - Tabelle responsive: su schermi piccoli `display: block` su `tr`/`td`, nascondere `thead` in modo accessibile, mostrare l'intestazione con `td::before { content: attr(data-title); }`.
 
 ## Link, focus e stati
 
 - Link riconoscibili **senza affidarsi solo al colore** (sottolineati nel testo; nei menu, forma/posizione evidenti).
-- Distinguere i link visitati (`:visited`) da quelli non visitati.
+- Distinguere i link visitati (`:visited`) da quelli non visitati **ovunque, anche nel menu di navigazione** (segnalato dalla prof in revisione 2025-26, vedi `docs/errori-noti.md`). Riportare in relazione i contrasti tra testo, link, link visitato e sfondo.
+- Anche i **pulsanti** hanno stati `:hover`, `:focus` e `:active` ben riconoscibili.
 - Ordine delle pseudoclassi: `:link`, `:visited`, `:focus`, `:hover`, `:active`.
 - **Mai** `outline: none` senza un'alternativa altrettanto visibile. Stile `:focus` (o `:focus-visible`) ben evidente, con contrasto ≥ 3:1.
 - Hover e focus devono cambiare qualcosa oltre al colore (bordo, sottolineatura, sfondo, icona).
@@ -87,7 +88,7 @@ Definire colori, font e spaziature in `:root` e riusarli ovunque:
     white-space: nowrap;
 }
 
-/* Link "Vai al contenuto": invisibile finché non riceve il focus */
+/* Skip link: hidden until focused (target: <main id="content" tabindex="-1">) */
 .skip-link {
     position: absolute;
     left: -999em;
@@ -119,6 +120,9 @@ Definire colori, font e spaziature in `:root` e riusarli ovunque:
 
 ## Stampa (`print.css`)
 
+- `print.css` **riparte da zero**: `style.css` è collegato con `media="screen"`, quindi in stampa vale solo `print.css` e non c'è niente da sovrascrivere. **Niente `!important`** (errore segnalato dalla prof in revisione 2025-26).
+- **Immagini ridotte**: quelle di contenuto con una larghezza contenuta (es. `max-width: 40%`), quelle decorative non si stampano. Immagini grandi occupano pagine e consumano inchiostro (altro rilievo della revisione 2025-26).
+- Margini della pagina con `@page { margin: 2cm; }`.
 - Nascondere menu, breadcrumb, form di ricerca, skip link, elementi interattivi inutili su carta (`display: none` qui va bene).
 - Testo scuro su sfondo bianco, font serif in `pt` (es. 12pt), larghezza piena per il contenuto.
 - Mostrare gli URL dei link esterni: `a[href^="http"]::after { content: " (" attr(href) ")"; }`.

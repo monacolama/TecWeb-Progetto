@@ -4,8 +4,10 @@ Fonte principale: slide "JavaScript" (scripting non intrusivo, progressive enhan
 
 ## Principi
 
-- **Scripting non intrusivo**: il JS migliora una pagina che è già semantica, accessibile e funzionante. Se il JS non c'è o si rompe, l'utente non deve accorgersene (degrado aggraziato).
-- **Progressive enhancement**: prima la versione base senza JS (form inviati al PHP, link veri), poi il JS come miglioramento.
+- **Scripting non intrusivo**: il JS migliora una pagina che è già semantica, accessibile e funzionante.
+- **JS disattivato**: dal 2022 la prof ha precisato che il funzionamento con JS disattivato **non è più richiesto**, purché il JS **non generi i contenuti** (problema di SEO e accessibilità). Va comunque provato su browser diversi, senza sintassi troppo recenti.
+- **Scelta nostra (progressive enhancement leggero)**: contenuti e CRUD passano da HTML + PHP (form inviati al server, link veri), quindi funzionano anche senza JS; per menu e miglioramenti di interfaccia il fallback senza JS è facoltativo.
+- In relazione **non** scrivere "il sito è accessibile perché funziona con JS disattivato" (indicazione della prof).
 - **Separazione struttura/comportamento**: un solo file esterno `js/script.js`, caricato con `defer="defer"`. **Niente** `onclick`, `onload`, `onsubmit`... nell'HTML e niente `<script>` inline.
 - **JavaScript vanilla**, nessuna libreria (jQuery compreso) salvo decisione esplicita del gruppo. Niente risorse da CDN esterni.
 - Niente `document.write`, `alert`, `confirm`, `prompt` per comunicare con l'utente: i messaggi vanno nel DOM, in modo accessibile.
@@ -36,7 +38,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
 - Usare la **event delegation** quando molti elementi condividono lo stesso comportamento (handler sul contenitore + controllo su `event.target`).
 - Preferire `textContent` a `innerHTML` (evita di iniettare HTML, e quindi XSS). Usare `innerHTML` solo con contenuto costruito da noi.
-- Per cambiare l'aspetto, aggiungere/rimuovere **classi** (`classList.add/remove/toggle`) invece di scrivere `element.style`.
+- Per cambiare l'aspetto, aggiungere/rimuovere **classi** (`classList.add/remove/toggle`). **Mai `element.style`**: la prof lo ha segnalato in revisione 2025-26 come "errore fatto da tutti" (vedi `docs/errori-noti.md`).
 - Eventi di puntatore (`pointerdown`, ecc.) o `click` invece di eventi solo-mouse (`mouseover`) per azioni importanti: devono funzionare anche con tastiera e touch.
 
 ## Validazione lato client (obbligatoria)
@@ -47,6 +49,9 @@ Linee guida:
 - Prima livello: attributi HTML5 (`required`, `type`, `maxlength`, `min`, `max`, `pattern`).
 - Secondo livello: JS su `submit` (e opzionalmente su `blur`/`change` del singolo campo) con le **stesse regole** del server (stesse regex, stesse lunghezze massime). Tenere le regole in un unico oggetto per non duplicarle in giro.
 - Se c'è un errore: `event.preventDefault()`, messaggio testuale vicino al campo, `aria-invalid="true"` sul campo, messaggio collegato con `aria-describedby`, focus sul **primo** campo errato.
+- L'invio va bloccato **già al primo tentativo**: in un progetto 2025-26 il form partiva al secondo submit (lo fermava solo il PHP) ed è stato segnalato. Provarlo sempre: form vuoto → invio → nessuna richiesta al server.
+- Il focus va sul primo errore, ma **non** va trattenuto lì finché l'utente non corregge (sarebbe una trappola da tastiera, WCAG 2.1.2).
+- Controlli tipici che non devono sfuggire: campo fatto di **soli spazi** (usare `trim()`), campo obbligatorio vuoto, cifre in un campo nome. `required` e `type="email"` da soli non bastano.
 - Messaggi specifici e con suggerimento ("Inserisci una email valida, ad esempio nome@dominio.it"), non generici.
 - Quando l'errore è corretto, rimuovere messaggio e `aria-invalid`.
 
@@ -102,11 +107,11 @@ function validateEventForm(event) {
 
 ## Conferma delle cancellazioni
 
-La cancellazione deve funzionare anche senza JS: il link/bottone "Elimina" porta a una **pagina PHP di conferma** (o a un form `post` con conferma). Il JS può solo migliorare l'esperienza (es. mostrare la conferma nella stessa pagina), mai essere l'unico meccanismo.
+Scelta nostra: la cancellazione passa da una **pagina PHP di conferma** (o da un form `post` con conferma), così funziona anche senza JS. Il JS può solo migliorare l'esperienza (es. mostrare la conferma nella stessa pagina), mai essere l'unico meccanismo.
 
 ## Cose da evitare
 
-- Funzionalità raggiungibili solo con JS (menu che senza JS non si aprono, contenuti caricati solo via AJAX, link `href="#"` o `javascript:`).
+- Contenuti o operazioni CRUD raggiungibili solo con JS (contenuti caricati solo via AJAX, link `href="#"` o `javascript:`). Un menu a scomparsa gestito dal JS è accettabile, purché resti utilizzabile da tastiera.
 - Elementi interattivi creati con `div`/`span` + JS: usare `button`, `a`, `input`.
 - Animazioni JS che ignorano `prefers-reduced-motion`.
 - `localStorage`/cookie per dati importanti: si possono cancellare; i dati veri stanno nel DB.

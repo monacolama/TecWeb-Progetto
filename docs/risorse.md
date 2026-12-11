@@ -42,7 +42,8 @@
 - WAVE (WebAIM), anche estensione Chrome: https://wave.webaim.org/
 - axe DevTools (estensione)
 - Google Lighthouse (DevTools di Chrome)
-- Total Validator: https://www.totalvalidator.com/
+- Total Validator: https://www.totalvalidator.com/ — raccomandato sempre dalla prof. Versione **Basic** (nei laboratori), non "Test". Per le pagine dietro login: estensione del browser → Opzioni → "Toolbar action" = **"Send DOM"**, con l'applicazione aperta.
+- Strumenti di accessibilità dell'Università di Padova (dalle slide): https://web.math.unipd.it/accessibility/
 - ARC Toolkit (TPGi), estensione Chrome
 - Silktide (estensione Chrome: simula disabilità, mostra la struttura dei titoli)
 - Web Developer Toolbar (disattivare CSS/JS/immagini)
@@ -63,6 +64,17 @@
 
 ### Screen reader (per i test manuali)
 - NVDA (Windows, gratuito), VoiceOver (macOS/iOS, integrato), TalkBack (Android)
+
+## Sito di riferimento
+
+- https://www.bonaegava.com/ — indicato dalla prof come esempio di sito "da 30": accessibile e ben fatto, con una grafica curata ma sobria.
+
+## Concorso "Accattivante Accessibile" (facoltativo)
+
+Concorso del dipartimento a cui si può partecipare con il sito del progetto: https://web.math.unipd.it/CAA/
+- Edizione 2026: iscrizione su un Moodle apposito dopo la consegna di febbraio, consegna sul server `caa.studenti.math.unipd.it` (nel tunnel SSH `caa` al posto di `tecweb`), documento sui test di accessibilità di **massimo 5 pagine**.
+- Requisiti 2026: WCAG 2.1 AA, home più almeno 7 pagine foglia, almeno 7 immagini (escluse icone e loghi), niente _lorem ipsum_ né contenuti copiati, linguaggio inclusivo.
+- _Date e requisiti dell'edizione 2027 da verificare quando escono._
 
 ## Riferimenti normativi e specifiche
 - WCAG 2.2: https://www.w3.org/TR/WCAG22/
