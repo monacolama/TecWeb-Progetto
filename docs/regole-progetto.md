@@ -45,8 +45,8 @@ Ogni modifica deve rispettarli tutti. Se una richiesta li viola, **fermati e seg
 | Markup | HTML5, sintassi XML (polyglot) | Validare con W3C Nu Validator |
 | Stile | CSS3 puro, Flexbox/Grid, variabili CSS, media queries | Un foglio `screen` + uno `print` |
 | Comportamento | **JavaScript vanilla**, nessuna libreria | Contenuti e CRUD passano da HTML + PHP e funzionano anche senza JS (scelta nostra: dal 2022 la prof non lo richiede più); il JS non genera mai contenuti |
-| Server | PHP 8.4 su Debian 13 (configurazione del server tecweb pubblicata su Moodle, novembre 2025) | Nessun framework PHP; la pipeline usa PHP 8.2: niente funzioni deprecate in 8.4 |
-| Database | MariaDB 11.8 sul server, via **MySQLi** con **prepared statements** | DB già creato sul server, nome = login |
+| Server | PHP 8.4.27 su Debian 13 (configurazione del server tecweb pubblicata su Moodle, novembre 2025) | Nessun framework PHP; la pipeline usa PHP 8.4, come il server: le funzioni deprecate emergono già nei controlli |
+| Database | MariaDB 11.8.6 sul server, via **MySQLi** con **prepared statements** | DB già creato sul server, nome = login; la pipeline usa la stessa versione |
 | Template | Pagine HTML separate dal PHP; il PHP le legge e sostituisce i segnaposto | Vedi `docs/convenzioni/php-database.md` |
 | Lingua del codice | **Inglese** per nomi di file, variabili, funzioni, classi/id CSS, commenti | Il **contenuto** del sito è in italiano |
 
@@ -77,8 +77,8 @@ Non aggiungere dipendenze esterne (CDN, librerie, font remoti, analytics) senza 
 ### Comandi utili
 
 - Server locale: `php -S localhost:8000` dalla radice, poi http://localhost:8000/
-- Controlli automatici (sintassi PHP, XML ben formato, link non relativi): `scripts/check.sh`
-- Su GitHub, a ogni push e pull request, la pipeline "Controlli automatici" esegue `check.sh` più validazione HTML/CSS, accessibilità (pa11y) e link rotti: una pull request si unisce a `main` solo con tutti i controlli verdi
+- Controlli automatici (sintassi PHP, link relativi, codice inline, errori noti della prof, output delle pagine): `scripts/check.sh`; utenti `admin`/`user` nel DB: `php scripts/check-users.php`
+- Su GitHub, a ogni push e pull request, la pipeline "Controlli automatici" esegue `check-users.php` e `check.sh` più validazione HTML/CSS, accessibilità (pa11y) e link rotti: una pull request si unisce a `main` solo con tutti i controlli verdi
 - Pubblicazione su tecweb: `scripts/deploy.sh` (richiede l'alias `tecweb` in `~/.ssh/config`, vedi README)
 - Nuova pagina: crea `templates/<nome>.html` (solo contenuto di `main`) + `<nome>.php` che chiama `buildPage()`, poi aggiungi la voce in `MENU_ITEMS` in `php/page.php`
 

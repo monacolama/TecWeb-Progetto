@@ -46,7 +46,7 @@ echo buildPage($page, "events");           // adds header/menu/footer, marks cur
 - La password del DB è in un file di testo nella home dell'utente sul server, di nome `pwd_db_<anno>.txt`: il nome cambia ogni anno, quindi controllare con `ls ~`.
 - Il file `.sql` da importare sul server inizia con `USE <login>;`.
 - Errore frequentissimo: copiare i file sul server e **dimenticare di aggiornare `config.php`** con le credenziali del server.
-- Versioni sul server (configurazione pubblicata su Moodle, novembre 2025): **PHP 8.4** e **MariaDB 11.8**.
+- Versioni sul server (configurazione pubblicata su Moodle, novembre 2025): Debian 13, **PHP 8.4.27** e **MariaDB 11.8.6**. La pipeline su GitHub usa le stesse versioni.
 - Le credenziali stanno in **un solo file** (`php/config.php`), incluso dagli altri. Tenere in git un `php/config.example.php` senza password reali, se il repository è pubblico.
 - Usare **MySQLi** (come nelle slide) in stile a oggetti, e impostare il charset:
 
