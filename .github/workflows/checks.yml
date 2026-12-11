@@ -23,10 +23,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    # PHP and MariaDB versions follow the tecweb server (configuration published on Moodle:
+    # Debian 13, PHP 8.4.27, MariaDB 11.8.6). Update them here if the server changes.
+
     # Test database, so that pages reading data from the DB can be checked too
     services:
       mariadb:
-        image: mariadb:11
+        image: mariadb:11.8.6
         env:
           MARIADB_ROOT_PASSWORD: root
           MARIADB_DATABASE: tecweb
@@ -48,8 +51,9 @@ jobs:
       - name: Installa PHP
         uses: shivammathur/setup-php@v2
         with:
-          php-version: "8.2"
-          extensions: mysqli
+          # setup-php accepts only the minor version: it installs the latest 8.4.x
+          php-version: "8.4"
+          extensions: mysqli, mbstring
           coverage: none
 
       - name: Installa xmllint
@@ -68,7 +72,10 @@ jobs:
           $dbName = "tecweb";
           EOF
 
-      - name: "1. Sintassi PHP, link relativi, codice inline, XML ben formato (scripts/check.sh)"
+      - name: "1. Utenti admin/admin e user/user (scripts/check-users.php)"
+        run: php scripts/check-users.php
+
+      - name: "2. Sorgenti, errori noti e output delle pagine (scripts/check.sh)"
         run: bash scripts/check.sh
 
       - name: Installa gli strumenti di validazione
@@ -94,19 +101,19 @@ jobs:
           echo "Pagine controllate:"
           cat /tmp/urls.txt
 
-      - name: "2. Validazione HTML5 (Nu Html Checker, come validator.w3.org)"
+      - name: "3. Validazione HTML5 (Nu Html Checker, come validator.w3.org)"
         run: |
           java -jar "$VNU_JAR" \
             --filterpattern '.*Trailing slash on void elements.*' \
             /tmp/pages/*.html
 
-      - name: "3. Validazione CSS (Nu Html Checker)"
+      - name: "4. Validazione CSS (Nu Html Checker)"
         run: java -jar "$VNU_JAR" --css css/*.css
 
-      - name: "4. Accessibilità WCAG 2 AA (pa11y-ci con axe e HTML_CodeSniffer)"
+      - name: "5. Accessibilità WCAG 2 AA (pa11y-ci con axe e HTML_CodeSniffer)"
         run: npx pa11y-ci --config .github/pa11yci.json $(cat /tmp/urls.txt)
 
-      - name: "5. Link interni rotti (linkinator)"
+      - name: "6. Link interni rotti (linkinator)"
         run: >-
           npx linkinator "$SITE_URL/index.php"
           --recurse

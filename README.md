@@ -127,17 +127,33 @@ scripts/check.sh
 Esegue tre gruppi di controlli e termina con `All checks passed` se è tutto in ordine, altrimenti mostra il file e la riga del problema:
 
 1. **Sintassi PHP** — `php -l` su ogni file `.php`: trova errori come `;` mancanti o parentesi non chiuse.
-2. **Link relativi e separazione dei livelli** — cerca nei file `.php`, `.html`, `.css`, `.js`:
+2. **File sorgente** — cerca nei file `.php`, `.html`, `.css`, `.js`:
    - link assoluti (`href="/...`, `src="/...`, `action="/...`, `url(/...)`, `Location: /...`, `http://localhost`), vietati dal regolamento;
-   - stili inline (`style="..."`, `<style>`), script inline (`<script>` senza `src`) e attributi evento (`onclick="..."` ecc.), che violano la separazione tra contenuto, presentazione e comportamento.
-3. **XML ben formato** — avvia per un istante il server PHP, scarica l'output di ogni pagina `.php` nella radice e lo controlla con `xmllint`. Trova tag non chiusi, `<br>` senza `/`, attributi senza virgolette, entità come `&nbsp;` (che in XML non esistono: usare `&#160;`).
+   - stili inline (`style="..."`, `<style>`), script inline (`<script>` senza `src`, con o senza altri attributi) e attributi evento (`onclick="..."` ecc.), che violano la separazione tra contenuto, presentazione e comportamento;
+   - risorse esterne: `<script>`/`<link>` verso `http(s)://` (CDN) e `url(http...)`/`@import` remoti nei CSS;
+   - gli errori segnalati dalla prof negli anni passati ([`docs/errori-noti.md`](docs/errori-noti.md)): `!important` in `print.css`, `element.style` o `setAttribute("style", ...)` nel JS, `tabindex` positivi, `.htaccess` con `Options`;
+   - le regole di [`docs/convenzioni/css.md`](docs/convenzioni/css.md): niente `outline: none`/`outline: 0`, niente `font-size` in `px` in `style.css`.
+3. **Output delle pagine** — avvia per un istante il server PHP (con gli errori PHP visibili), scarica ogni pagina `.php` della radice e controlla che:
+   - risponda con codice **HTTP 200** e non mostri **warning, notice, deprecation o errori PHP**;
+   - non contenga segnaposto `{{...}}` non sostituiti;
+   - sia **XML ben formato** (`xmllint`): trova tag non chiusi, `<br>` senza `/`, attributi senza virgolette, entità come `&nbsp;` (che in XML non esistono: usare `&#160;`);
+   - abbia **un solo `h1`**, un `<title>` non vuoto di al massimo 60 caratteri e una `meta description` non vuota di al massimo 145;
+   - `<title>` e `meta description` siano **diversi in ogni pagina**.
 
 **Cosa NON controlla** (va fatto a mano, vedi [`docs/convenzioni/accessibilita.md`](docs/convenzioni/accessibilita.md)):
 - la validità HTML5 e CSS → [W3C Nu Validator](https://validator.w3.org/nu/) e [W3C CSS Validator](https://jigsaw.w3.org/css-validator/);
 - l'accessibilità → WAVE, axe DevTools, Lighthouse, navigazione da tastiera, screen reader;
 - le pagine che richiedono login, dati nel database o un invio di form (lo script vede solo il primo caricamento).
 
-Requisiti: `php`, `curl` e `xmllint` (su macOS `curl` e `xmllint` sono già installati).
+Requisiti: `php` (con l'estensione `mbstring`, presente nelle installazioni normali), `curl` e `xmllint` (su macOS `curl` e `xmllint` sono già installati).
+
+### `scripts/check-users.php` — utenti per la correzione
+
+```bash
+php scripts/check-users.php
+```
+
+Controlla nel database configurato in `php/config.php` che esistano gli utenti richiesti dal regolamento, `admin`/`admin` (ruolo `admin`) e `user`/`user` (ruolo `user`), e che la password funzioni davvero con `password_verify`. Lo esegue la pipeline dopo aver importato `db/schema.sql`; in locale serve il database avviato e importato.
 
 ### `scripts/deploy.sh` — pubblicazione su tecweb
 
@@ -159,18 +175,19 @@ A ogni **push** (su qualsiasi branch) e a ogni **pull request** verso `main`, Gi
 
 ### Cosa controlla
 
-La pipeline prepara un server con PHP 8.2 e un database MariaDB di prova (in cui importa `db/schema.sql`), avvia il sito e poi esegue, in ordine:
+La pipeline prepara un server con le stesse versioni di tecweb (PHP 8.4 e MariaDB 11.8.6, dalla configurazione pubblicata su Moodle) e un database di prova (in cui importa `db/schema.sql`), avvia il sito e poi esegue, in ordine:
 
 | # | Controllo | Strumento | Cosa trova |
 |---|---|---|---|
-| 1 | Sintassi PHP, link relativi, codice inline, XML ben formato | `scripts/check.sh` | gli stessi errori dello script locale (vedi sopra) |
-| 2 | Validità **HTML5** di ogni pagina `.php` della radice | Nu Html Checker (`vnu.jar`), lo stesso motore di [validator.w3.org/nu](https://validator.w3.org/nu/) | tag o attributi non validi, elementi annidati male, `id` duplicati, attributi obbligatori mancanti |
-| 3 | Validità **CSS** di `css/*.css` | Nu Html Checker in modalità CSS | proprietà o valori inesistenti, errori di sintassi |
-| 4 | **Accessibilità** WCAG 2.x livello AA | [pa11y-ci](https://github.com/pa11y/pa11y-ci) con due motori, axe e HTML_CodeSniffer | contrasti insufficienti, immagini senza `alt`, campi senza `label`, titoli fuori gerarchia, ARIA usato male, lingua mancante |
-| 5 | **Link interni rotti** | [linkinator](https://github.com/JustinBeckwith/linkinator), partendo da `index.php` e seguendo tutti i link | pagine, immagini, CSS o JS che rispondono 404 o 500 |
+| 1 | Utenti `admin`/`admin` e `user`/`user` | `scripts/check-users.php` | utenti mancanti, password o ruolo sbagliati in `db/schema.sql` |
+| 2 | Sintassi PHP, file sorgente, errori noti, output delle pagine | `scripts/check.sh` | gli stessi errori dello script locale (vedi sopra) |
+| 3 | Validità **HTML5** di ogni pagina `.php` della radice | Nu Html Checker (`vnu.jar`), lo stesso motore di [validator.w3.org/nu](https://validator.w3.org/nu/) | tag o attributi non validi, elementi annidati male, `id` duplicati, attributi obbligatori mancanti |
+| 4 | Validità **CSS** di `css/*.css` | Nu Html Checker in modalità CSS | proprietà o valori inesistenti, errori di sintassi |
+| 5 | **Accessibilità** WCAG 2.x livello AA | [pa11y-ci](https://github.com/pa11y/pa11y-ci) con due motori, axe e HTML_CodeSniffer | contrasti insufficienti, immagini senza `alt`, campi senza `label`, titoli fuori gerarchia, ARIA usato male, lingua mancante |
+| 6 | **Link interni rotti** | [linkinator](https://github.com/JustinBeckwith/linkinator), partendo da `index.php` e seguendo tutti i link | pagine, immagini, CSS o JS che rispondono 404 o 500 |
 
 Note:
-- Il passo 2 ignora solo l'avviso informativo sulla barra finale degli elementi vuoti (`<br />`): la usiamo apposta per rispettare la sintassi XML richiesta dal regolamento.
+- Il passo 3 ignora solo l'avviso informativo sulla barra finale degli elementi vuoti (`<br />`): la usiamo apposta per rispettare la sintassi XML richiesta dal regolamento.
 - I link esterni non vengono controllati (dipenderebbero da siti di terzi).
 - Le pagine vengono controllate **come le vede un visitatore non autenticato**: le aree riservate e i form inviati vanno ancora provati a mano.
 - I controlli automatici trovano circa metà dei problemi di accessibilità: i test manuali (tastiera, screen reader, zoom) restano obbligatori, vedi [`docs/convenzioni/accessibilita.md`](docs/convenzioni/accessibilita.md).
@@ -184,7 +201,7 @@ Note:
 
 ### Riprodurre i controlli in locale (facoltativo)
 
-Il passo 1 si riproduce con `scripts/check.sh`. Per gli altri servono Node.js e Java; con il server avviato (`php -S localhost:8000`), in un secondo terminale:
+I passi 1 e 2 si riproducono con `php scripts/check-users.php` e `scripts/check.sh`. Per gli altri servono Node.js e Java; con il server avviato (`php -S localhost:8000`), in un secondo terminale:
 
 ```bash
 npx pa11y-ci --config .github/pa11yci.json http://localhost:8000/index.php
