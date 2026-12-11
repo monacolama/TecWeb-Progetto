@@ -90,7 +90,7 @@ Categorie di utenti da considerare: disabilità visive (ciechi, ipovedenti, dalt
 
 ### Robustezza / degradazione elegante
 - [ ] Il sito funziona **senza CSS** (contenuti in ordine logico e comprensibili).
-- [ ] Il sito funziona **senza JavaScript** (funzionalità di base disponibili, validazione comunque sul server).
+- [ ] Con JavaScript disattivato contenuti e CRUD restano disponibili (scelta nostra; dal 2022 la prof non lo richiede più, ma il JS non deve generare i contenuti). In relazione non presentarlo come prova di accessibilità.
 - [ ] Il sito funziona su browser diversi, vecchi e nuovi, e con browser testuali (Lynx).
 
 ## Neurodivergenza (dalle slide)
@@ -104,12 +104,12 @@ Categorie di utenti da considerare: disabilità visive (ciechi, ipovedenti, dalt
 Gli strumenti automatici trovano solo una parte dei problemi: servono anche **test manuali**.
 
 1. Validazione HTML e CSS (W3C).
-2. Strumenti automatici: WAVE, axe DevTools, Lighthouse, Total Validator.
+2. Strumenti automatici: WAVE, axe DevTools, Lighthouse, **Total Validator** (raccomandato sempre dalla prof: versione Basic, non "Test"; per le pagine dietro login estensione in modalità "Send DOM"). Annotare ogni **falso positivo** con la motivazione: va spiegato in relazione.
 3. Navigazione solo da tastiera su tutte le pagine e tutti i form.
 4. Screen reader: NVDA (Windows) e/o VoiceOver (macOS/iOS), TalkBack (Android).
-5. CSS disattivato, JS disattivato, immagini disattivate.
+5. CSS disattivato, immagini disattivate; JS disattivato per contenuti e CRUD.
 6. Zoom 200% e larghezza 320px.
-7. Simulazione daltonismo e controllo contrasti.
+7. Simulazione daltonismo e controllo contrasti, compresi **link visitati e non visitati** (anche nel menu): riportare i valori in una tabella della relazione.
 8. Browser diversi (Chrome, Firefox, Safari, Edge) e dispositivi reali (smartphone, tablet).
 9. Leggibilità dei testi (Gulpease).
 10. Se possibile, test con utenti reali (anche con disabilità).

@@ -5,7 +5,7 @@ Da ripassare **tutta** prima della scadenza. Un solo punto mancante delle specif
 ## Specifiche tecniche (bloccanti)
 
 - [ ] Tutte le pagine (output reale del PHP, non solo i template) **valide HTML5** e **XML ben formate**
-- [ ] Le pagine degradano in modo elegante: OK senza CSS, senza JS, senza immagini
+- [ ] Le pagine degradano in modo elegante: OK senza CSS e senza immagini; contenuti e CRUD OK anche senza JS (scelta nostra)
 - [ ] Layout **solo in CSS**, nessun framework, nessuna tabella di layout; Flex/Grid usati correttamente
 - [ ] **Nessuno** `style=""`, `<style>`, `on*=""`, `<script>` inline in nessuna pagina
 - [ ] Accessibilità verificata (vedi checklist in `docs/convenzioni/accessibilita.md`): tastiera, screen reader, contrasti, form
@@ -16,6 +16,15 @@ Da ripassare **tutta** prima della scadenza. Un solo punto mancante delle specif
 - [ ] Dati salvati nel **database**, schema normalizzato
 - [ ] Funziona su browser diversi e su schermi da 320px a desktop grande
 
+## Errori segnalati dalla prof in passato (vedi `docs/errori-noti.md`)
+
+- [ ] `print.css` senza `!important` e con immagini ridotte (provare l'anteprima di stampa delle pagine principali)
+- [ ] Link visitati distinti anche nel menu; pulsanti con stati hover/focus/active
+- [ ] Nessun `.style` nel JS (`grep -n "\.style" js/`)
+- [ ] Ogni form non valido è bloccato al **primo** invio dal JS
+- [ ] Con errori di validazione il PHP ripresenta il form con **tutti** i valori, numeri compresi
+- [ ] Total Validator su **tutte** le pagine, anche quelle dietro login (modalità "Send DOM"); falsi positivi annotati in relazione
+
 ## Regole di consegna
 
 - [ ] Utenti `admin`/`admin` e `user`/`user` presenti e funzionanti sul server
@@ -23,6 +32,9 @@ Da ripassare **tutta** prima della scadenza. Un solo punto mancante delle specif
 - [ ] Permessi corretti sui file sul server (file 644, cartelle 755) e PHP eseguito correttamente
 - [ ] Sito installato su `tecweb.studenti.math.unipd.it` nella home del componente scelto e provato **da un'altra rete**
 - [ ] Database del server popolato (import del dump) e connessione funzionante con `localhost`
+- [ ] `config.php` **sul server** aggiornato con le credenziali del server (password in `~/pwd_db_<anno>.txt`)
+- [ ] Se c'è un `.htaccess`, provato sul server (le direttive `Options` danno errore 500)
+- [ ] Sito già installato e decompresso in `public_html` **prima della scadenza**: a quel punto l'account viene bloccato automaticamente
 - [ ] Nessun errore/warning PHP visibile nelle pagine
 - [ ] Relazione con **prima pagina** completa: admin, user, indirizzo web, password per ogni classe di utenza, email del referente
 - [ ] Relazione con analisi utenti, ricerche/keyword, azioni SEO, progettazione, realizzazione, test, ruoli

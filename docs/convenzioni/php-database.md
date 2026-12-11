@@ -36,13 +36,17 @@ echo buildPage($page, "events");           // adds header/menu/footer, marks cur
 
 - File con solo PHP: **omettere** il tag di chiusura `?>` (evita output indesiderato).
 - `require_once` per i file indispensabili, con gestione dell'errore se mancano.
+- Stile **coerente**: tutto a funzioni (come nel resto del progetto) oppure tutto a oggetti, senza mescolare i due approcci (consiglio da progetti passati, non richiesto dalla prof).
 - Per gli errori usare **eccezioni** (`try/catch`): all'utente un messaggio comprensibile, mai dettagli tecnici, query o stack trace. In produzione `display_errors` disattivato.
 
 ## Connessione al database (server tecweb)
 
 - Host: **`localhost`** (il DB sta sulla stessa macchina del web server; con il nome completo non funziona dall'esterno).
 - Ogni utente ha già un database con **nome uguale alla propria login**.
-- La password del DB è in un file di testo nella home dell'utente sul server.
+- La password del DB è in un file di testo nella home dell'utente sul server, di nome `pwd_db_<anno>.txt`: il nome cambia ogni anno, quindi controllare con `ls ~`.
+- Il file `.sql` da importare sul server inizia con `USE <login>;`.
+- Errore frequentissimo: copiare i file sul server e **dimenticare di aggiornare `config.php`** con le credenziali del server.
+- Versioni sul server (configurazione pubblicata su Moodle, novembre 2025): **PHP 8.4** e **MariaDB 11.8**.
 - Le credenziali stanno in **un solo file** (`php/config.php`), incluso dagli altri. Tenere in git un `php/config.example.php` senza password reali, se il repository è pubblico.
 - Usare **MySQLi** (come nelle slide) in stile a oggetti, e impostare il charset:
 
@@ -79,6 +83,8 @@ Gli utenti vanno sempre considerati **potenzialmente malevoli**.
 ### Query: sempre prepared statements
 La concatenazione di input nelle query espone a **SQL injection**. Mai fare `"... WHERE id = $id"`.
 
+> Nelle slide le query di esempio sono costruite concatenando stringhe dopo aver "pulito" l'input. Noi usiamo i prepared statements perché separano il codice SQL dai dati: è l'applicazione più sicura del principio "filter input, escape output" visto a lezione. Da saper spiegare all'orale.
+
 ```php
 $stmt = $connection->prepare("UPDATE event SET title = ?, description = ? WHERE id = ? AND user_id = ?");
 $stmt->bind_param("ssii", $title, $description, $eventId, $userId);
@@ -113,9 +119,11 @@ function e(string $value): string
 
 ## Feedback all'utente
 
-- In caso di errori di validazione: ripresentare il form **con i dati già inseriti** e la lista degli errori (es. `<ul>` con un `<li>` per errore, come nell'esempio della classe `Materiale` nelle slide), ogni errore collegato al suo campo.
+- In caso di errori di validazione **niente redirect**: la stessa richiesta ripresenta il form **con tutti i dati già inseriti**, numeri compresi (in revisione 2025-26 la prof ha segnalato un campo età che tornava a 0). Il redirect Post/Redirect/Get si fa **solo dopo** un salvataggio riuscito.
+- Il form ripresentato contiene anche la lista degli errori (es. `<ul>` con un `<li>` per errore, come nell'esempio della classe `Materiale` nelle slide), ogni errore collegato al suo campo.
 - Dopo inserimento/modifica/cancellazione: messaggio di conferma chiaro ("Evento salvato correttamente.").
 - Pagine di errore personalizzate per **404** e **500**, coerenti con il resto del sito (scelta nostra, consigliata).
+- **`.htaccess`**: sul server tecweb le direttive `Options` (es. `Options -Indexes`) causano **errore 500**; `ErrorDocument` richiede un percorso assoluto (`/login/404.php`), in conflitto con i link relativi. Se lo usiamo, va provato sul server e indicato in relazione come operazione di installazione; altrimenti le pagine di errore si gestiscono dal PHP (es. 404 per un `id` inesistente).
 
 ## Database
 

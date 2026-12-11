@@ -55,5 +55,7 @@ Il non rispetto di anche una sola di queste regole può comportare l'esclusione 
 
 _Note del gruppo:_
 - _"Sintassi XML" = ogni pagina, così come arriva al browser, deve essere XML ben formato (anche l'output generato dal PHP)._
-- _"Degradare in modo elegante" = il sito resta usabile senza CSS, senza JS, senza immagini, su browser vecchi o testuali._
+- _"Degradare in modo elegante" = il sito resta usabile senza CSS, senza immagini, su browser diversi, vecchi o testuali._
+- _JavaScript disattivato: dal 2022 la prof ha precisato che il funzionamento con JS disattivato non è più richiesto, purché il JS non generi i contenuti. Per scelta nostra contenuti e CRUD funzionano comunque anche senza JS (vedi `docs/errori-noti.md`, sezione B)._
 - _Poiché la login di consegna viene bloccata, scegliere come host un componente che non abbia bisogno del proprio account tecweb durante la correzione._
+- _Il blocco dell'account scatta automaticamente alla scadenza: il sito deve essere già installato e decompresso in `public_html` prima di quel momento._

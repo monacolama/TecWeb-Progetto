@@ -44,9 +44,9 @@ Ogni modifica deve rispettarli tutti. Se una richiesta li viola, **fermati e seg
 |---|---|---|
 | Markup | HTML5, sintassi XML (polyglot) | Validare con W3C Nu Validator |
 | Stile | CSS3 puro, Flexbox/Grid, variabili CSS, media queries | Un foglio `screen` + uno `print` |
-| Comportamento | **JavaScript vanilla**, nessuna libreria | Progressive enhancement: il sito funziona senza JS |
-| Server | PHP 8 (versione esatta da verificare sul server tecweb con `phpinfo()`) | Nessun framework PHP |
-| Database | MySQL/MariaDB via **MySQLi** con **prepared statements** | DB già creato sul server, nome = login |
+| Comportamento | **JavaScript vanilla**, nessuna libreria | Contenuti e CRUD passano da HTML + PHP e funzionano anche senza JS (scelta nostra: dal 2022 la prof non lo richiede più); il JS non genera mai contenuti |
+| Server | PHP 8.4 su Debian 13 (configurazione del server tecweb pubblicata su Moodle, novembre 2025) | Nessun framework PHP; la pipeline usa PHP 8.2: niente funzioni deprecate in 8.4 |
+| Database | MariaDB 11.8 sul server, via **MySQLi** con **prepared statements** | DB già creato sul server, nome = login |
 | Template | Pagine HTML separate dal PHP; il PHP le legge e sostituisce i segnaposto | Vedi `docs/convenzioni/php-database.md` |
 | Lingua del codice | **Inglese** per nomi di file, variabili, funzioni, classi/id CSS, commenti | Il **contenuto** del sito è in italiano |
 
@@ -100,10 +100,14 @@ Non aggiungere dipendenze esterne (CDN, librerie, font remoti, analytics) senza 
 - [ ] `:focus` sempre visibile; stati hover/focus non basati solo sul colore
 - [ ] Funziona da 320px a schermi grandi; zoom al 200% senza perdita di contenuto
 - [ ] Rispetta `prefers-reduced-motion` (ed eventualmente `prefers-color-scheme`)
+- [ ] Link visitati (`:visited`) distinti **ovunque**, menu compreso; pulsanti con stati hover/focus/active
+- [ ] `print.css` riparte da zero, senza `!important`, immagini ridotte
 
 **JS**
 - [ ] File esterno, `addEventListener`, nessun `on*` nell'HTML
-- [ ] Il sito resta utilizzabile con JS disattivato
+- [ ] Lo stile si cambia solo con `classList`, **mai** con `element.style`
+- [ ] Un form non valido è bloccato **al primo** tentativo di invio
+- [ ] Contenuti e CRUD restano utilizzabili con JS disattivato (scelta nostra)
 - [ ] Controlla che gli elementi esistano prima di usarli
 
 **PHP / DB**
@@ -111,6 +115,7 @@ Non aggiungere dipendenze esterne (CDN, librerie, font remoti, analytics) senza 
 - [ ] Query solo con **prepared statements**; output sempre con `htmlspecialchars`
 - [ ] Password con `password_hash` / `password_verify`; aree riservate protette da sessione
 - [ ] Messaggi di errore chiari per l'utente, mai dettagli tecnici in pagina
+- [ ] Con errori di validazione il form è ripresentato con **tutti** i valori inseriti (anche i numeri)
 
 **Accessibilità / tastiera**
 - [ ] Tutto raggiungibile e utilizzabile da tastiera, ordine di tabulazione logico
@@ -128,6 +133,7 @@ Non aggiungere dipendenze esterne (CDN, librerie, font remoti, analytics) senza 
 | `docs/convenzioni/javascript.md` | Prima di scrivere JS (validazione client, interazioni) |
 | `docs/convenzioni/php-database.md` | Prima di scrivere PHP, query, schema del DB, login |
 | `docs/convenzioni/seo-contenuti-ux.md` | Per titoli, testi, navigazione, struttura del sito, SEO |
+| `docs/errori-noti.md` | Prima di iniziare e prima di ogni consegna: errori segnalati dalla prof e lezioni dagli anni passati |
 | `docs/requisiti-esame.md` | Regolamento ufficiale. In caso di dubbio su cosa è obbligatorio |
 | `docs/risorse.md` | Strumenti di test, validatori, risorse consigliate dalla prof |
 | `docs/relazione.md` | Struttura della relazione e appunti da raccogliere durante lo sviluppo |

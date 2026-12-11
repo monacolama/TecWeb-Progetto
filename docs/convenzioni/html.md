@@ -49,7 +49,7 @@ Ogni pagina (anche quella prodotta dal PHP) deve essere XML ben formato **e** HT
     <nav id="breadcrumb" aria-label="Percorso">
         <p>Ti trovi in: <span lang="en">Home</span></p>
     </nav>
-    <main id="content">
+    <main id="content" tabindex="-1">
         <h1>Titolo principale della pagina</h1>
         ...
     </main>
@@ -63,6 +63,8 @@ Ogni pagina (anche quella prodotta dal PHP) deve essere XML ben formato **e** HT
 - **Non** usare `maximum-scale` o `user-scalable=no` nel viewport: impedirebbe lo zoom (WCAG 1.4.4).
 - Tutti i percorsi sono **relativi** (`css/style.css`, mai `/css/style.css`).
 - Il prologo XML `<?xml ...?>` **non** si usa (molti browser lo gestiscono male).
+- `tabindex="-1"` su `main` permette al link "Vai al contenuto" di spostare davvero il focus (slide Accessibilità, p.60).
+- Le pagine generate dal PHP vanno validate **così come arrivano al browser**; per quelle dietro login (area utente, area admin) usare Total Validator con l'estensione in modalità "Send DOM" (vedi `docs/errori-noti.md`, sezione C).
 
 ## Markup semantico
 
@@ -87,6 +89,8 @@ Presentazionali o obsoleti: `font`, `center`, `b`, `i`, `u`, `big`, `tt`, `strik
 - La voce della **pagina corrente non è un link** (es. `<li id="current-link">`), così non si creano link circolari.
 - **Breadcrumb** in ogni pagina ("Ti trovi in: Home &gt;&gt; Eventi &gt;&gt; Dettaglio").
 - Link adiacenti separati almeno da uno spazio.
+- Nelle pagine lunghe, link **"Torna su"** verso l'inizio della pagina.
+- Il logo, con `alt` che riporta il nome del sito, porta alla home (convenzione esterna); nella home non è un link. Se lo stesso link compare due volte di seguito (logo e voce "Home"), motivarlo in relazione.
 - Testo dei link **significativo fuori contesto**: mai "clicca qui", "leggi di più" senza specificare cosa. Se serve, completare con testo visibile solo agli screen reader (classe `sr-only`).
 - Link a file: indicare formato e peso, es. "Regolamento (PDF, 120 KB)".
 - Evitare pop-up e `target="_blank"`; se proprio necessario, avvisare nel testo del link.
@@ -96,6 +100,8 @@ Presentazionali o obsoleti: `font`, `center`, `b`, `i`, `u`, `big`, `tt`, `strik
 
 - Con `<img>` solo le immagini **di contenuto**; quelle decorative/di layout vanno come `background-image` nel CSS (oppure `alt=""`).
 - `alt` sempre presente, **descrittivo dello scopo** e terminato con un punto (indicazione della prof). Non iniziare con "Immagine di…".
+- `alt` breve: **sotto i 75 caratteri** (soglia indicata a lezione e usata nelle relazioni dei progetti passati); se serve una descrizione più lunga, va nel testo della pagina.
+- Con `figure` + `figcaption` le slide (HTML, p.67) dicono che l'`alt` non è indispensabile: per scelta nostra lo mettiamo comunque, breve e senza ripetere la didascalia.
 - `width` e `height` dichiarati per evitare spostamenti del layout.
 - `loading="lazy"` solo per le immagini sotto la piega (non quelle visibili subito).
 - Niente immagini con testo dentro; niente mappe immagine.
