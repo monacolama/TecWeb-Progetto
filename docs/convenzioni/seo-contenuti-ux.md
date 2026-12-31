@@ -1,7 +1,7 @@
 # SEO, contenuti e progettazione dell'esperienza
 
 Fonte principale: slide "SEO", "Progettazione dei siti web", "Principi di Web Design".
-Il regolamento chiede in relazione: **analisi degli utenti**, **ricerche sui motori di ricerca** a cui il sito deve rispondere, **azioni per migliorare il ranking**. Raccogliere le scelte man mano in `docs/relazione.md`.
+Il regolamento chiede in relazione: **analisi degli utenti**, **ricerche sui motori di ricerca** a cui il sito deve rispondere, **azioni per migliorare il ranking**. Raccogliere le scelte man mano nelle sezioni 2 e 6 della relazione (`docs/relazione/`).
 
 ## 1. Analisi dei requisiti (prima di tutto)
 
@@ -83,11 +83,7 @@ Opzionali utili (scelte nostre): `sitemap.xml`, `robots.txt`, `lang` corretto, f
 
 ## 7. Parole chiave e ricerche da intercettare
 
-Da compilare quando il tema è deciso (poi copiare in `docs/relazione.md`):
-
-| Classe di utenti | Esempio di ricerca su Google | Pagina che deve rispondere | Parole chiave |
-|---|---|---|---|
-| _[...]_ | _"..."_ | _[pagina]_ | _[...]_ |
+La tabella con ricerche, pagine e parole chiave sta nella sezione 2.2 della relazione (`docs/relazione/02-analisi-requisiti.md`). Consultarla prima di scrivere titoli e testi di una pagina.
 
 ## 8. Design emotivo (con misura)
 
