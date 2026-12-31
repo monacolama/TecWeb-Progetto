@@ -1,6 +1,9 @@
 # Real database credentials (copy php/config.example.php to php/config.php)
 php/config.php
 
+# Real cover of the report: personal data (copy docs/relazione/copertina.example.md)
+docs/relazione/copertina.md
+
 # Operating system and editor files
 .DS_Store
 Thumbs.db

@@ -7,6 +7,8 @@ Progetto di gruppo per il corso di Tecnologie Web (Università degli Studi di Pa
 **Sito pubblicato:** `https://tecweb.studenti.math.unipd.it/[nome.cognome]/`
 
 Regole e convenzioni del progetto: [`docs/regole-progetto.md`](docs/regole-progetto.md) e [`docs/convenzioni/`](docs/convenzioni/).
+Chi fa cosa e decisioni da prendere insieme: [`docs/divisione-lavoro.md`](docs/divisione-lavoro.md).
+Come si scrive la relazione: [`docs/relazione.md`](docs/relazione.md).
 Regolamento d'esame: [`docs/requisiti-esame.md`](docs/requisiti-esame.md).
 Errori segnalati dalla prof negli anni passati, da leggere prima di iniziare: [`docs/errori-noti.md`](docs/errori-noti.md).
 

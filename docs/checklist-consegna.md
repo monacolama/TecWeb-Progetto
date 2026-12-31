@@ -36,7 +36,9 @@ Da ripassare **tutta** prima della scadenza. Un solo punto mancante delle specif
 - [ ] Se c'è un `.htaccess`, provato sul server (le direttive `Options` danno errore 500)
 - [ ] Sito già installato e decompresso in `public_html` **prima della scadenza**: a quel punto l'account viene bloccato automaticamente
 - [ ] Nessun errore/warning PHP visibile nelle pagine (`check.sh` lo controlla sulle pagine pubbliche; le pagine dietro login vanno provate a mano)
-- [ ] Relazione con **prima pagina** completa: admin, user, indirizzo web, password per ogni classe di utenza, email del referente
+- [ ] Relazione con **prima pagina** completa: admin, user, indirizzo web, password per ogni classe di utenza, email del referente (`docs/relazione/copertina.md`, copiata da `copertina.example.md`)
+- [ ] PDF della relazione: la copertina è davvero la **prima pagina**, prima dell'indice
+- [ ] Relazione senza riquadri "GUIDA", "Appunti" e segnaposto (comando in `docs/relazione.md`)
 - [ ] Relazione con analisi utenti, ricerche/keyword, azioni SEO, progettazione, realizzazione, test, ruoli
 - [ ] **Zip per Moodle** con: tutti i file presenti sull'account tecweb + **dump del database** + **relazione**
 - [ ] Zip caricato dal **referente** **entro la scadenza**

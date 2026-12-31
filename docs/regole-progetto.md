@@ -7,9 +7,10 @@ Regole, vincoli e convenzioni che **tutto il gruppo** segue sempre. Le convenzio
 ## 1. Il progetto in breve
 
 - Sito web realizzato da un **gruppo di 4 persone**, valutato dalla prof.ssa Ombretta Gaggi.
-- **Tema del sito:** _[DA DECIDERE]_ — aggiornare qui, nel README e in `docs/relazione.md` appena scelto.
-- **Componenti del gruppo:** _[nome — ruolo]_ ×4 — **Referente:** _[nome, email]_
-- **Sessione di consegna obiettivo:** Febbraio (dà **+2 punti bonus** se il progetto è ≥ 18).
+- **Tema del sito:** pasticceria specializzata in cinnamon roll di vari gusti, con spedizione. L'ordine è simulato, con pagamento alla consegna: il sito non chiede mai dati di carta.
+- **Nome del sito:** _[DA DECIDERE]_ — aggiornare qui, nel README e in `docs/relazione/01-introduzione.md` appena scelto.
+- **Componenti del gruppo, ruoli e referente:** vedi `docs/divisione-lavoro.md`.
+- **Consegna:** 4 febbraio 2027, sessione di Febbraio (dà **+2 punti bonus** se il progetto è ≥ 18).
 - Il voto del progetto vale fino al **30 settembre 2027**; entro quella data va superato anche lo scritto.
 
 > ⚠️ **Il mancato rispetto anche di UNA sola specifica tecnica rende il progetto insufficiente.**
@@ -136,5 +137,6 @@ Non aggiungere dipendenze esterne (CDN, librerie, font remoti, analytics) senza 
 | `docs/errori-noti.md` | Prima di iniziare e prima di ogni consegna: errori segnalati dalla prof e lezioni dagli anni passati |
 | `docs/requisiti-esame.md` | Regolamento ufficiale. In caso di dubbio su cosa è obbligatorio |
 | `docs/risorse.md` | Strumenti di test, validatori, risorse consigliate dalla prof |
-| `docs/relazione.md` | Struttura della relazione e appunti da raccogliere durante lo sviluppo |
+| `docs/divisione-lavoro.md` | Prima di iniziare: chi fa cosa, decisioni da prendere insieme, fasi, bozza del database, glossario |
+| `docs/relazione.md` | Prima di scrivere la relazione: come si scrive e chi cura ogni sezione. I testi e gli appunti stanno in `docs/relazione/` |
 | `docs/checklist-consegna.md` | Prima di ogni consegna su tecweb e Moodle |
